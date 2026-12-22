@@ -1,0 +1,14 @@
+services:
+  stt:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000" # local only: the API has no authentication
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - models:/models # downloaded model weights survive restarts
+    restart: unless-stopped
+
+volumes:
+  models:

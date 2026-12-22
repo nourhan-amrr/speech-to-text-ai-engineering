@@ -1,0 +1,30 @@
+{
+  "engine": "google",
+  "samples": 20,
+  "results": [
+    {
+      "preprocessing": "normalize",
+      "normalizer": "notebook",
+      "wer": 0.155467720685112,
+      "cer": 0.10977207230809537
+    },
+    {
+      "preprocessing": "normalize",
+      "normalizer": "standard",
+      "wer": 0.14304461942257218,
+      "cer": 0.10837696335078534
+    },
+    {
+      "preprocessing": "bandpass_normalize",
+      "normalizer": "notebook",
+      "wer": 0.16469038208168643,
+      "cer": 0.12103746397694524
+    },
+    {
+      "preprocessing": "bandpass_normalize",
+      "normalizer": "standard",
+      "wer": 0.15223097112860892,
+      "cer": 0.11963350785340314
+    }
+  ]
+}

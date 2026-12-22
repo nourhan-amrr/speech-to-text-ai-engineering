@@ -1,0 +1,27 @@
+name: Benchmark
+on:
+  workflow_dispatch:
+    inputs:
+      samples:
+        description: Number of English VoxCanvas samples
+        default: "20"
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -e ".[engines,benchmark]"
+      - env:
+          SAMPLES: ${{ inputs.samples }}
+        run: stt benchmark --voxcanvas "$SAMPLES" --output results/latest
+      - uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-results
+          path: results/latest
