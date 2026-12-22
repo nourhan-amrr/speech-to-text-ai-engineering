@@ -15,6 +15,27 @@ kept unchanged in [`notebooks/`](notebooks/Speech_To_Text_Project.ipynb).
 
 ## Results and verification status
 
+### Benchmark: 20 English VoxCanvas clips
+
+Run on 2026-12-22 in [GitHub Actions](https://github.com/nourhan-amrr/speech-to-text-ai-engineering/actions/runs/50944516190): Linux, 2 CPUs, no GPU, beam size 5,
+openai-whisper 20250625, faster-whisper 1.2.1, torch 2.16.0 (CPU), SpeechRecognition 3.18.0.
+
+| Engine | Model | Preprocessing | OK / failed | WER | CER | Inference (s) | RTF |
+|---|---|---|---|---|---|---|---|
+| Google | web speech | normalize | 20 / 0 | 14.96% | 11.81% | 36.25 | 0.147 |
+| Google | web speech | bandpass_normalize | 20 / 0 | 15.09% | 11.91% | 37.81 | 0.153 |
+| OpenAI Whisper | base | normalize | 20 / 0 | 3.81% | 2.51% | 155.99 | 0.633 |
+| OpenAI Whisper | base | bandpass_normalize | 20 / 0 | 3.41% | 2.36% | 153.89 | 0.624 |
+| Faster-Whisper | base (int8) | normalize | 20 / 0 | 2.49% | 1.70% | 36.64 | 0.149 |
+| Faster-Whisper | base (int8) | bandpass_normalize | 20 / 0 | 3.41% | 2.30% | 37.20 | 0.151 |
+
+- Faster-Whisper with `normalize` had the lowest WER and CER, and was about 4.3 times faster than
+  OpenAI Whisper on this CPU.
+- The band-pass filter helped OpenAI Whisper slightly, hurt Faster-Whisper and barely changed Google,
+  so `normalize` stays the default.
+- This is 20 clips and one timing run. Small WER gaps are not conclusive. Google's time includes
+  the network.
+
 ### Google baseline (from the original notebook)
 
 20 English clips from VoxCanvas, re-scored from the transcripts saved in the notebook:
@@ -24,24 +45,17 @@ kept unchanged in [`notebooks/`](notebooks/Speech_To_Text_Project.ipynb).
 | normalize | 15.55% | 10.98% | 14.30% | 10.84% |
 | bandpass_normalize | 16.47% | 12.10% | 15.22% | 11.96% |
 
-The band-pass filter did not help on this small sample, so `normalize` is the default.
+The live Google run above differs slightly from these saved transcripts.
 Details: [`results/notebook_baseline.md`](results/notebook_baseline.md).
-
-### Not yet measured
-
-**There are no Whisper or Faster-Whisper accuracy or speed results yet, and no timing results
-for Google.** The environment used to build this project could not reach the model hosts or
-Google's endpoint. See [Benchmarking](#benchmarking) to produce them.
 
 | Check | Status |
 |---|---|
-| Automated tests, ruff, mypy (Python 3.13) | Passed |
-| Whisper and Faster-Whisper adapters on random-weight models | Run; not an accuracy test |
-| Google adapter with the network call stubbed | Passed |
+| Automated tests, ruff, mypy on Python 3.11 and 3.12 (CI) | Passed |
+| Docker image build and `/health` check of the container (CI) | Passed |
+| All three engines transcribing real audio (benchmark workflow) | Passed |
 | Web page in headless Chromium, desktop and 360px, fake engine | Passed |
-| Transcription with real pretrained models or the live Google service | **Not verified** |
-| Docker image build and container run | **Not verified** |
-| GitHub Actions workflows | **Not run** |
+| Web page or Docker container transcribing with real models | **Not verified** |
+| GPU (`cuda`) | **Not verified** |
 
 ## Quick start
 
