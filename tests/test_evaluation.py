@@ -94,8 +94,17 @@ def test_voxcanvas_loader_with_local_rows(tmp_path, wav, monkeypatch) -> None:
     datasets = pytest.importorskip("datasets")
     row = {"language": "en", "original_text": "hi",
            "original_audio": {"bytes": wav.read_bytes(), "path": "a.wav"}}  # fmt: skip
+    row["synthetic_audio"] = row["original_audio"]  # a second audio column, as in VoxCanvas
     rows = [row, {**row, "language": "fr"}, row]
-    local = datasets.Dataset.from_list(rows).to_iterable_dataset()
+    features = datasets.Features(
+        {
+            "language": datasets.Value("string"),
+            "original_text": datasets.Value("string"),
+            "original_audio": datasets.Audio(),
+            "synthetic_audio": datasets.Audio(),
+        }
+    )
+    local = datasets.Dataset.from_list(rows, features=features).to_iterable_dataset()
     monkeypatch.setattr(datasets, "load_dataset", lambda *a, **k: local)
     samples = load_voxcanvas(tmp_path / "out", limit=5)
     assert [s.reference for s in samples] == ["hi", "hi"]

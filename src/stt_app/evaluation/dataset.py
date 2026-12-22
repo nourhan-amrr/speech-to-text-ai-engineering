@@ -42,6 +42,8 @@ def load_voxcanvas(output_dir: str | Path, limit: int = 20) -> list[Sample]:
     output = Path(output_dir)
     output.mkdir(parents=True, exist_ok=True)
     dataset = load_dataset("zkniu/VoxCanvas", "mini", split="train", streaming=True)
+    # Drop the other audio column, or `datasets` tries to decode it (and needs torchcodec).
+    dataset = dataset.select_columns(["language", "original_text", "original_audio"])
     dataset = dataset.cast_column("original_audio", Audio(decode=False))  # decode with soundfile
     english = dataset.filter(lambda row: row["language"] == "en")
 
